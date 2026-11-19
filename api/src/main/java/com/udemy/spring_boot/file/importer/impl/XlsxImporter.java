@@ -32,19 +32,19 @@ public class XlsxImporter implements FileImporter {
 
     private List<PersonDTO> parseRowsToPersonDTOList(Iterator<Row> rowIterator) {
         List<PersonDTO> people = new ArrayList<>();
+        DataFormatter formatter = new DataFormatter();
 
         while (rowIterator.hasNext()) {
             Row row = rowIterator.next();
             if (isRowValid(row)) {
-                people.add(parseRowToPersonDTO(row));
+                people.add(parseRowToPersonDTO(row, formatter));
             }
         }
 
         return people;
     }
 
-    private PersonDTO parseRowToPersonDTO(Row row) {
-        DataFormatter formatter = new DataFormatter();
+    private PersonDTO parseRowToPersonDTO(Row row, DataFormatter formatter) {
         PersonDTO person = new PersonDTO();
 
         // formatter.formatCellValue(cell) faz retornar "" se a célula for nula
