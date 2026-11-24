@@ -13,6 +13,9 @@ import org.springframework.hateoas.PagedModel;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 // @CrossOrigin(origins = "http://localhost:8080") é uma opção para CORS
 @RestController
@@ -74,6 +77,16 @@ public class PersonController implements PersonControllerDocs { // A documentaç
     @Override
     public PersonDTO create(@RequestBody PersonDTO person) { // sem o RequestBody, não conseguimos pegar os valores do body
         return personServices.create(person);
+    }
+
+    @PostMapping(
+            value = "/massCreation",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
+            produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE, MediaType.APPLICATION_YAML_VALUE}
+    )
+    @Override
+    public List<PersonDTO> massCreation(@RequestParam("file") MultipartFile file) {
+        return personServices.massCreation(file);
     }
 
     @PutMapping(
