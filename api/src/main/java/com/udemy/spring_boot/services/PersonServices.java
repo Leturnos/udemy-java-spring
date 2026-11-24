@@ -2,15 +2,22 @@ package com.udemy.spring_boot.services;
 
 import com.udemy.spring_boot.controllers.PersonController;
 import com.udemy.spring_boot.data.dto.PersonDTO;
+import com.udemy.spring_boot.exception.BadRequestException;
+import com.udemy.spring_boot.exception.FileStorageException;
 import com.udemy.spring_boot.exception.RequiredObjectIsNullException;
 import com.udemy.spring_boot.exception.ResourceNotFoundException;
+
 import static com.udemy.spring_boot.mapper.ObjectMapper.parseObject;
+
+import com.udemy.spring_boot.file.importer.contract.FileImporter;
+import com.udemy.spring_boot.file.importer.factory.FileImporterFactory;
 import com.udemy.spring_boot.model.Person;
 import com.udemy.spring_boot.repository.PersonRepository;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
@@ -22,6 +29,11 @@ import org.springframework.hateoas.Link;
 import org.springframework.hateoas.PagedModel;
 import org.springframework.hateoas.server.mvc.WebMvcLinkBuilder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.InputStream;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 public class PersonServices {
@@ -30,6 +42,9 @@ public class PersonServices {
 
     @Autowired
     PersonRepository personRepository;
+
+    @Autowired
+    FileImporterFactory importer;
 
     @Autowired
     PagedResourcesAssembler<PersonDTO> assembler;
@@ -44,6 +59,32 @@ public class PersonServices {
         var dto = parseObject(personRepository.save(entity), PersonDTO.class);
         addHateoasLinks(dto);
         return dto;
+    }
+
+    public List<PersonDTO> massCreation(MultipartFile file) {
+        logger.info("importing People from file");
+
+        if (file == null || file.isEmpty()) throw new BadRequestException("Please set a Valid File");
+
+        try (InputStream inputStream = file.getInputStream()) {
+            String fileName = Optional.ofNullable(file.getOriginalFilename())
+                    .orElseThrow(() -> new BadRequestException("file name cannot be null"));
+            FileImporter fileImporter = this.importer.getImporter(fileName);
+
+            List<Person> entities = fileImporter.importFile(inputStream).stream()
+                    .map(dto -> personRepository.save(parseObject(dto, Person.class)))
+                    .toList();
+
+            return entities.stream().map(entity -> {
+                var dto = parseObject(entity, PersonDTO.class);
+                addHateoasLinks(dto);
+                return dto;
+            }).toList();
+        } catch (BadRequestException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new FileStorageException("Error processing the file", e);
+        }
     }
 
     public PagedModel<EntityModel<PersonDTO>> findAll(Pageable pageable) {
