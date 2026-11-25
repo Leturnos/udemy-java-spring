@@ -9,6 +9,8 @@ import com.udemy.spring_boot.exception.ResourceNotFoundException;
 
 import static com.udemy.spring_boot.mapper.ObjectMapper.parseObject;
 
+import com.udemy.spring_boot.file.exporter.contract.FileExporter;
+import com.udemy.spring_boot.file.exporter.factory.FileExporterFactory;
 import com.udemy.spring_boot.file.importer.contract.FileImporter;
 import com.udemy.spring_boot.file.importer.factory.FileImporterFactory;
 import com.udemy.spring_boot.model.Person;
@@ -21,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedResourcesAssembler;
@@ -45,6 +48,9 @@ public class PersonServices {
 
     @Autowired
     FileImporterFactory importer;
+
+    @Autowired
+    FileExporterFactory exporter;
 
     @Autowired
     PagedResourcesAssembler<PersonDTO> assembler;
@@ -109,6 +115,22 @@ public class PersonServices {
         var dto = parseObject(entity, PersonDTO.class);
         addHateoasLinks(dto);
         return dto;
+    }
+
+    public Resource exportPage(Pageable pageable, String acceptHeader) {
+        logger.info("exporting a People page");
+
+        var people = personRepository.findAll(pageable)
+                .map(person -> parseObject(person, PersonDTO.class)).getContent();
+
+        try {
+            FileExporter fileExporter = this.exporter.getExporter(acceptHeader);
+            return fileExporter.exportFile(people);
+        } catch (BadRequestException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new RuntimeException("Error during file exporting:", e);
+        }
     }
 
     public PersonDTO update(PersonDTO person) {
@@ -179,5 +201,6 @@ public class PersonServices {
         dto.add(linkTo(methodOn(PersonController.class).create(dto)).withRel("create").withType("POST"));
         dto.add(linkTo(methodOn(PersonController.class)).slash("massCreation").withRel("massCreation").withType("POST"));
         dto.add(linkTo(methodOn(PersonController.class).delete(dto.getId())).withRel("delete").withType("DELETE"));
+        dto.add(linkTo(methodOn(PersonController.class).exportPage(0, 12, "asc", null)).withRel("exportPage").withType("GET").withTitle("Export People"));
     }
 }
