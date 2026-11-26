@@ -1,6 +1,7 @@
 package com.udemy.spring_boot.file.exporter.impl;
 
 import com.udemy.spring_boot.data.dto.PersonDTO;
+import com.udemy.spring_boot.exception.BadRequestException;
 import com.udemy.spring_boot.file.exporter.contract.PersonExporter;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -57,7 +58,7 @@ public class XlsxExporter implements PersonExporter {
 
     @Override
     public Resource exportPerson(PersonDTO person) {
-        return null;
+        throw new BadRequestException("Individual export is only supported in PDF format");
     }
 
     private CellStyle createHeaderCellStyle(Workbook workbook) {

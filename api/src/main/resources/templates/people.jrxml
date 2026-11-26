@@ -43,7 +43,7 @@ FROM rest_with_spring_boot_erudio.person]]></query>
 		<element kind="staticText" uuid="aaf4b6f8-c3a4-47ac-96c3-e0c1c1134e94" x="180" y="0" width="370" height="62" fontSize="40.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
 			<text><![CDATA[PEOPLE REPORT]]></text>
 		</element>
-		<element kind="image" uuid="7369cc6d-5831-44c8-b286-53fcd5601bc9" x="19" y="12" width="160" height="50">
+		<element kind="image" uuid="7369cc6d-5831-44c8-b286-53fcd5601bc9" x="19" y="12" width="160" height="50" onErrorType="Blank">
 			<expression><![CDATA["https://raw.githubusercontent.com/leandrocgsi/blog-images/refs/heads/main/logo_with_text.png"]]></expression>
 		</element>
 	</title>
@@ -93,7 +93,7 @@ FROM rest_with_spring_boot_erudio.person]]></query>
 				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="67010c3b-1abe-41a8-a44b-6567fb1de51f"/>
 			</element>
 			<element kind="textField" uuid="39078dfe-99fd-49bc-8858-5f70f563d20b" mode="Opaque" x="480" y="0" width="70" height="30" forecolor="#121111" hTextAlign="Center" vTextAlign="Middle" style="zebraStyle">
-				<expression><![CDATA[$F{enabled} ? "Yes" : "No"]]></expression>
+				<expression><![CDATA[$F{enabled} != null && $F{enabled} ? "Yes" : "No"]]></expression>
 				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="51a5e687-8007-4f5f-8ed4-b122182426d6"/>
 			</element>
 		</band>

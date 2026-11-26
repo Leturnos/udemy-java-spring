@@ -3,6 +3,7 @@ package com.udemy.spring_boot.controllers;
 import com.udemy.spring_boot.controllers.docs.PersonControllerDocs;
 import com.udemy.spring_boot.data.dto.PersonDTO;
 import com.udemy.spring_boot.file.exporter.MediaTypes;
+import com.udemy.spring_boot.file.exporter.factory.FileExporterFactory;
 import com.udemy.spring_boot.services.PersonServices;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +21,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 // @CrossOrigin(origins = "http://localhost:8080") é uma opção para CORS
@@ -64,8 +64,9 @@ public class PersonController implements PersonControllerDocs { // A documentaç
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, "firstName"));
 
         String acceptHeader = request.getHeader(HttpHeaders.ACCEPT);
+        String resolvedMediaType = FileExporterFactory.resolveSupportedMediaType(acceptHeader);
 
-        Resource file = personServices.exportPage(pageable, acceptHeader);
+        Resource file = personServices.exportPage(pageable, resolvedMediaType);
 
         Map<String, String> extensionMap = Map.of(
                 MediaTypes.APPLICATION_XLSX_VALUE, ".xlsx",
@@ -73,13 +74,11 @@ public class PersonController implements PersonControllerDocs { // A documentaç
                 MediaTypes.APPLICATION_PDF_VALUE, ".pdf"
         );
 
-        var normalizedAccept = acceptHeader != null ? acceptHeader.trim().toLowerCase(Locale.ROOT) : "";
-        var contentType = !normalizedAccept.isEmpty() ? acceptHeader.trim() : "application/octet-stream";
-        var fileExtension = extensionMap.getOrDefault(normalizedAccept, "");
+        var fileExtension = extensionMap.getOrDefault(resolvedMediaType, "");
         var fileName = "people_exported" + fileExtension;
 
         return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(contentType))
+                .contentType(MediaType.parseMediaType(resolvedMediaType))
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"")
                 .body(file);
     }

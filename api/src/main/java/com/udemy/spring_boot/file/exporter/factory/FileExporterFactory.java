@@ -10,7 +10,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.http.InvalidMediaTypeException;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 
 @Component
 public class FileExporterFactory {
@@ -20,20 +24,45 @@ public class FileExporterFactory {
     private ApplicationContext context;
 
     public PersonExporter getExporter(String acceptHeader) throws Exception {
-        if (acceptHeader == null || acceptHeader.isBlank()) {
-            throw new BadRequestException("Invalid Accept header");
-        }
-
-        String mediaType = acceptHeader.trim();
-        if (mediaType.equalsIgnoreCase(MediaTypes.APPLICATION_XLSX_VALUE)) {
+        String resolvedMediaType = resolveSupportedMediaType(acceptHeader);
+        if (MediaTypes.APPLICATION_XLSX_VALUE.equals(resolvedMediaType)) {
             return context.getBean(XlsxExporter.class);
-        } else if (mediaType.equalsIgnoreCase(MediaTypes.APPLICATION_CSV_VALUE)) {
+        } else if (MediaTypes.APPLICATION_CSV_VALUE.equals(resolvedMediaType)) {
             return context.getBean(CsvExporter.class);
-        } else if (mediaType.equalsIgnoreCase(MediaTypes.APPLICATION_PDF_VALUE)) {
+        } else if (MediaTypes.APPLICATION_PDF_VALUE.equals(resolvedMediaType)) {
             return context.getBean(PdfExporter.class);
         } else {
             logger.info("Invalid file format: {}", acceptHeader);
             throw new BadRequestException("Invalid file format: " + acceptHeader);
         }
+    }
+
+    public static String resolveSupportedMediaType(String acceptHeader) {
+        if (acceptHeader == null || acceptHeader.isBlank()) {
+            throw new BadRequestException("Invalid Accept header");
+        }
+
+        List<MediaType> mediaTypes;
+        try {
+            mediaTypes = MediaType.parseMediaTypes(acceptHeader);
+        } catch (InvalidMediaTypeException e) {
+            throw new BadRequestException("Invalid file format: " + acceptHeader);
+        }
+
+        for (MediaType mediaType : mediaTypes) {
+            if (mediaType.isWildcardType() || mediaType.isWildcardSubtype()) {
+                continue;
+            }
+            String typeSubtype = mediaType.getType() + "/" + mediaType.getSubtype();
+            if (typeSubtype.equalsIgnoreCase(MediaTypes.APPLICATION_XLSX_VALUE)) {
+                return MediaTypes.APPLICATION_XLSX_VALUE;
+            } else if (typeSubtype.equalsIgnoreCase(MediaTypes.APPLICATION_CSV_VALUE)) {
+                return MediaTypes.APPLICATION_CSV_VALUE;
+            } else if (typeSubtype.equalsIgnoreCase(MediaTypes.APPLICATION_PDF_VALUE)) {
+                return MediaTypes.APPLICATION_PDF_VALUE;
+            }
+        }
+
+        throw new BadRequestException("Invalid file format: " + acceptHeader);
     }
 }

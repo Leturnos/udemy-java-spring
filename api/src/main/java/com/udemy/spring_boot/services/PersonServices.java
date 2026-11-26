@@ -162,6 +162,8 @@ public class PersonServices {
         entity.setLastName(person.getLastName());
         entity.setAddress(person.getAddress());
         entity.setGender(person.getGender());
+        entity.setProfileUrl(person.getProfileUrl());
+        entity.setPhotoUrl(person.getPhotoUrl());
         var dto = parseObject(personRepository.save(entity), PersonDTO.class);
         addHateoasLinks(dto);
         return dto;
