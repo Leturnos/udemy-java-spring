@@ -1,7 +1,7 @@
 package com.udemy.spring_boot.file.exporter.impl;
 
 import com.udemy.spring_boot.data.dto.PersonDTO;
-import com.udemy.spring_boot.file.exporter.contract.FileExporter;
+import com.udemy.spring_boot.file.exporter.contract.PersonExporter;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.core.io.ByteArrayResource;
@@ -12,10 +12,10 @@ import java.io.ByteArrayOutputStream;
 import java.util.List;
 
 @Component
-public class XlsxExporter implements FileExporter {
+public class XlsxExporter implements PersonExporter {
 
     @Override
-    public Resource exportFile(List<PersonDTO> people) throws Exception {
+    public Resource exportPeople(List<PersonDTO> people) throws Exception {
 
         try (Workbook workbook = new XSSFWorkbook()) {
             Sheet sheet = workbook.createSheet("People");
@@ -55,6 +55,11 @@ public class XlsxExporter implements FileExporter {
         }
     }
 
+    @Override
+    public Resource exportPerson(PersonDTO person) {
+        return null;
+    }
+
     private CellStyle createHeaderCellStyle(Workbook workbook) {
         CellStyle style = workbook.createCellStyle();
         Font font = workbook.createFont();
@@ -64,4 +69,3 @@ public class XlsxExporter implements FileExporter {
         return style;
     }
 }
-

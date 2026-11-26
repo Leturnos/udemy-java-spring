@@ -20,6 +20,8 @@
         <testcontainers.version>2.0.2</testcontainers.version>
         <commons-csv.version>1.14.1</commons-csv.version>
         <apache.poi.version>5.5.1</apache.poi.version>
+        <jasperreports.version>7.0.1</jasperreports.version>
+        <zxing.version>3.5.3</zxing.version>
         <flyway.url>jdbc:mysql://localhost:3308/spring_boot?useTimezone=true&amp;serverTimezone=UTC</flyway.url>
         <flyway.user>root</flyway.user>
         <flyway.password>root</flyway.password>
@@ -62,6 +64,31 @@
             <groupId>org.apache.poi</groupId>
             <artifactId>poi-ooxml</artifactId>
             <version>${apache.poi.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>net.sf.jasperreports</groupId>
+            <artifactId>jasperreports</artifactId>
+            <version>${jasperreports.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>net.sf.jasperreports</groupId>
+            <artifactId>jasperreports-fonts</artifactId>
+            <version>${jasperreports.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>net.sf.jasperreports</groupId>
+            <artifactId>jasperreports-pdf</artifactId>
+            <version>${jasperreports.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>core</artifactId>
+            <version>${zxing.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>javase</artifactId>
+            <version>${zxing.version}</version>
         </dependency>
         <!-- https://mvnrepository.com/artifact/com.mysql/mysql-connector-j -->
         <dependency>

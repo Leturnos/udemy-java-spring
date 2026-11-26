@@ -9,7 +9,7 @@ import com.udemy.spring_boot.exception.ResourceNotFoundException;
 
 import static com.udemy.spring_boot.mapper.ObjectMapper.parseObject;
 
-import com.udemy.spring_boot.file.exporter.contract.FileExporter;
+import com.udemy.spring_boot.file.exporter.contract.PersonExporter;
 import com.udemy.spring_boot.file.exporter.factory.FileExporterFactory;
 import com.udemy.spring_boot.file.importer.contract.FileImporter;
 import com.udemy.spring_boot.file.importer.factory.FileImporterFactory;
@@ -124,8 +124,25 @@ public class PersonServices {
                 .map(person -> parseObject(person, PersonDTO.class)).getContent();
 
         try {
-            FileExporter fileExporter = this.exporter.getExporter(acceptHeader);
-            return fileExporter.exportFile(people);
+            PersonExporter fileExporter = this.exporter.getExporter(acceptHeader);
+            return fileExporter.exportPeople(people);
+        } catch (BadRequestException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new RuntimeException("Error during file exporting:", e);
+        }
+    }
+
+    public Resource exportPerson(Long id, String acceptHeader) {
+        logger.info("exporting data of one Person");
+
+        var person = personRepository.findById(id)
+                .map(entity -> parseObject(entity, PersonDTO.class))
+                .orElseThrow(() -> new ResourceNotFoundException("No records found for this id"));
+
+        try {
+            PersonExporter fileExporter = this.exporter.getExporter(acceptHeader);
+            return fileExporter.exportPerson(person);
         } catch (BadRequestException e) {
             throw e;
         } catch (Exception e) {

@@ -20,6 +20,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 // @CrossOrigin(origins = "http://localhost:8080") é uma opção para CORS
 @RestController
@@ -48,7 +50,8 @@ public class PersonController implements PersonControllerDocs { // A documentaç
     @GetMapping(
             value = "/exportPage",
             produces = {MediaTypes.APPLICATION_XLSX_VALUE,
-                    MediaTypes.APPLICATION_CSV_VALUE}
+                    MediaTypes.APPLICATION_CSV_VALUE,
+                    MediaTypes.APPLICATION_PDF_VALUE}
     )
     @Override
     public ResponseEntity<Resource> exportPage(
@@ -64,8 +67,15 @@ public class PersonController implements PersonControllerDocs { // A documentaç
 
         Resource file = personServices.exportPage(pageable, acceptHeader);
 
-        var contentType = acceptHeader != null ? acceptHeader : "application/octet-stream";
-        var fileExtension = MediaTypes.APPLICATION_XLSX_VALUE.equalsIgnoreCase(acceptHeader) ? ".xlsx" : ".csv";
+        Map<String, String> extensionMap = Map.of(
+                MediaTypes.APPLICATION_XLSX_VALUE, ".xlsx",
+                MediaTypes.APPLICATION_CSV_VALUE, ".csv",
+                MediaTypes.APPLICATION_PDF_VALUE, ".pdf"
+        );
+
+        var normalizedAccept = acceptHeader != null ? acceptHeader.trim().toLowerCase(Locale.ROOT) : "";
+        var contentType = !normalizedAccept.isEmpty() ? acceptHeader.trim() : "application/octet-stream";
+        var fileExtension = extensionMap.getOrDefault(normalizedAccept, "");
         var fileName = "people_exported" + fileExtension;
 
         return ResponseEntity.ok()
@@ -100,6 +110,21 @@ public class PersonController implements PersonControllerDocs { // A documentaç
     @Override
     public PersonDTO findById(@PathVariable("id") Long id) {
         return personServices.findById(id);
+    }
+
+    @GetMapping(value = "/export/{id}", produces = MediaType.APPLICATION_PDF_VALUE)
+    @Override
+    public ResponseEntity<Resource> export(@PathVariable("id") Long id, HttpServletRequest request) {
+        String acceptHeader = request.getHeader(HttpHeaders.ACCEPT);
+        if (acceptHeader == null || acceptHeader.isBlank() || "*/*".equals(acceptHeader.trim())) {
+            acceptHeader = MediaTypes.APPLICATION_PDF_VALUE;
+        }
+        Resource file = personServices.exportPerson(id, acceptHeader);
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"person.pdf\"")
+                .body(file);
     }
 
     //@CrossOrigin(origins = {"http://localhost:8080", "https://www.google.com"})

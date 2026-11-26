@@ -1,7 +1,7 @@
 package com.udemy.spring_boot.file.exporter.impl;
 
 import com.udemy.spring_boot.data.dto.PersonDTO;
-import com.udemy.spring_boot.file.exporter.contract.FileExporter;
+import com.udemy.spring_boot.file.exporter.contract.PersonExporter;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVPrinter;
 import org.springframework.core.io.ByteArrayResource;
@@ -14,10 +14,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 @Component
-public class CsvExporter implements FileExporter {
+public class CsvExporter implements PersonExporter {
 
     @Override
-    public Resource exportFile(List<PersonDTO> people) throws Exception {
+    public Resource exportPeople(List<PersonDTO> people) throws Exception {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 
         CSVFormat csvFormat = CSVFormat.Builder.create()
@@ -39,5 +39,10 @@ public class CsvExporter implements FileExporter {
             }
         }
         return new ByteArrayResource(outputStream.toByteArray());
+    }
+
+    @Override
+    public Resource exportPerson(PersonDTO person) {
+        return null;
     }
 }
