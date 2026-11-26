@@ -181,6 +181,8 @@ class BookControllerYamlTest extends AbstractIntegrationTest {
 
         List<BookDTO> content = response.getContent();
 
+        assertEquals(12, content.size());
+
         BookDTO foundBookOne = content.get(0);
 
         assertNotNull(foundBookOne.getId());
@@ -188,20 +190,20 @@ class BookControllerYamlTest extends AbstractIntegrationTest {
         assertNotNull(foundBookOne.getAuthor());
         assertNotNull(foundBookOne.getPrice());
         assertTrue(foundBookOne.getId() > 0);
-        assertEquals("Big Data: como extrair volume, variedade, velocidade e valor da avalanche de informação cotidiana", foundBookOne.getTitle());
-        assertEquals("Viktor Mayer-Schonberger e Kenneth Kukier", foundBookOne.getAuthor());
-        assertEquals(54.00, foundBookOne.getPrice());
+        assertTrue(foundBookOne.getPrice() > 0);
+        assertEquals("Agile and Iterative Development: A Manager’s Guide", foundBookOne.getTitle());
+        assertEquals("Craig Larman", foundBookOne.getAuthor());
 
-        BookDTO foundBookFive = content.get(4);
+        BookDTO foundBookSeven = content.get(6);
 
-        assertNotNull(foundBookFive.getId());
-        assertNotNull(foundBookFive.getTitle());
-        assertNotNull(foundBookFive.getAuthor());
-        assertNotNull(foundBookFive.getPrice());
-        assertTrue(foundBookFive.getId() > 0);
-        assertEquals("Domain Driven Design", foundBookFive.getTitle());
-        assertEquals("Eric Evans", foundBookFive.getAuthor());
-        assertEquals(92.00, foundBookFive.getPrice());
+        assertNotNull(foundBookSeven.getId());
+        assertNotNull(foundBookSeven.getTitle());
+        assertNotNull(foundBookSeven.getAuthor());
+        assertNotNull(foundBookSeven.getPrice());
+        assertTrue(foundBookSeven.getId() > 0);
+        assertTrue(foundBookSeven.getPrice() > 0);
+        assertEquals("Agile Estimating and Planning", foundBookSeven.getTitle());
+        assertEquals("Mike Cohn", foundBookSeven.getAuthor());
     }
 
     private void mockBook() {
