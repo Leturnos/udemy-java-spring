@@ -11,6 +11,9 @@ Aplicação RESTful principal construída ao longo do curso com **Spring Boot 3.
 - `GET /api/person/v1/findPeopleByName/{firstName}` — Busca paginada por nome
 - `GET /api/person/v1/{id}` — Busca por ID
 - `POST /api/person/v1` — Criação de registro
+- `POST /api/person/v1/massCreation` — Criação em massa via upload de planilha CSV ou XLSX
+- `GET /api/person/v1/exportPage` — Exportação paginada em XLSX, CSV ou PDF (via header `Accept`)
+- `GET /api/person/v1/export/{id}` — Exportação individual em PDF com QR Code e sub-relatório de livros
 - `PUT /api/person/v1/{id}` — Atualização completa
 - `PATCH /api/person/v1/{id}` — Desabilitação lógica (`enabled = false`)
 - `DELETE /api/person/v1/{id}` — Remoção
@@ -56,7 +59,7 @@ Todas as configurações possuem valores default para desenvolvimento local em `
 | `UPLOAD_DIR` | `../upload-dir` | Diretório de armazenamento de uploads |
 
 ### Datasets e Migrations
-- Migrations Flyway (`V1` a `V6`) em `src/main/resources/db/migration/`.
+- Migrations Flyway (`V1` a `V12`) em `src/main/resources/db/migration/`.
 - Planilhas de exemplo (`people-import.csv` e `people-import.xlsx`) em `src/main/resources/dataset/`.
 
 ---

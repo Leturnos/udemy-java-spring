@@ -112,7 +112,8 @@ Para manter o repositório limpo sem perder nenhum estágio intermediário do cu
 | `study/sec-19` | PATCH verb and XML/YAML tests |
 | `study/sec-20` | Query params, pagination and HAL |
 | `study/sec-21` | File upload and download |
-| `study/sec-22-wip` | Excel and CSV processing (WIP) |
+| `study/sec-22` | Excel and CSV processing |
+| `study/sec-23` | JasperReports PDF export and QR Code |
 | `archive/pre-refactor-2026-11` | Snapshot completo anterior à consolidação do monorepo |
 
 Para consultar uma seção antiga sem alterar a branch atual:
