@@ -30,6 +30,10 @@ Aplicação RESTful principal construída ao longo do curso com **Spring Boot 3.
 - `POST /api/files/v1/multiple` — Upload de múltiplos arquivos (campo `files`)
 - `GET /api/files/v1/{fileName}` — Download de arquivo armazenado em `UPLOAD_DIR`
 
+### Email (`/api/email/v1`)
+- `POST /api/email/v1` — Envio de e-mail simples (`to`, `subject`, `body`)
+- `POST /api/email/v1/withAttachment` — Envio de e-mail com anexo (`multipart/form-data`: `emailRequest` JSON + `attachment`)
+
 ### Diagnóstico
 - `GET /api/test/v1` — Endpoint simples de demonstração de níveis de log (`TestLogController`)
 
@@ -57,6 +61,8 @@ Todas as configurações possuem valores default para desenvolvimento local em `
 | `DB_USERNAME` | `root` | Usuário do banco |
 | `DB_PASSWORD` | `root` | Senha do banco |
 | `UPLOAD_DIR` | `../upload-dir` | Diretório de armazenamento de uploads |
+| `EMAIL_USERNAME` | *(vazio)* | Usuário/e-mail SMTP |
+| `EMAIL_PASSWORD` | *(vazio)* | Senha ou App Password SMTP |
 
 ### Datasets e Migrations
 - Migrations Flyway (`V1` a `V12`) em `src/main/resources/db/migration/`.

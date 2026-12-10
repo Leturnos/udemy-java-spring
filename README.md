@@ -114,6 +114,7 @@ Para manter o repositório limpo sem perder nenhum estágio intermediário do cu
 | `study/sec-21` | File upload and download |
 | `study/sec-22` | Excel and CSV processing |
 | `study/sec-23` | JasperReports PDF export and QR Code |
+| `study/sec-24` | Email sending with Spring Mail and attachments |
 | `archive/pre-refactor-2026-11` | Snapshot completo anterior à consolidação do monorepo |
 
 Para consultar uma seção antiga sem alterar a branch atual:
