@@ -4251,6 +4251,88 @@
       ]
     },
     {
+      "name": "email",
+      "item": [
+        {
+          "name": "Send an e-Mail",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"recipient@example.com\",\n  \"subject\": \"Test Email\",\n  \"body\": \"<h1>Hello from Spring Boot</h1>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/email/v1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "email",
+                "v1"
+              ]
+            },
+            "description": "Sends an e-Mail by providing to, subject and body"
+          },
+          "response": []
+        },
+        {
+          "name": "withAttachment",
+          "item": [
+            {
+              "name": "Send an e-Mail with Attachment",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "emailRequest",
+                      "value": "{\"to\":\"recipient@example.com\",\"subject\":\"Test Email with Attachment\",\"body\":\"<h1>Hello from Spring Boot</h1>\"}",
+                      "type": "text",
+                      "description": "JSON payload with to, subject and body"
+                    },
+                    {
+                      "key": "attachment",
+                      "type": "file",
+                      "src": [],
+                      "description": "File to attach to the e-mail"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/email/v1/withAttachment",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "email",
+                    "v1",
+                    "withAttachment"
+                  ]
+                },
+                "description": "Sends an e-Mail with an attachment"
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "test",
       "item": [
         {
