@@ -19,10 +19,19 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PagedResourcesAssembler;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.Link;
+import org.springframework.hateoas.PagedModel;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS) // objetos instanciados vao durar apenas para essa classe
 @ExtendWith(MockitoExtension.class)
@@ -36,6 +45,9 @@ class PersonServicesTest {
 
     @Mock // tipo autowired, mas quem cuida é o mockito
     PersonRepository personRepository;
+
+    @Mock
+    PagedResourcesAssembler<PersonDTO> assembler;
 
     @BeforeEach
     void setUp() {
@@ -109,28 +121,52 @@ class PersonServicesTest {
     }
 
     @Test
-    @Disabled("REASON: WIP")
     void findAll() {
-        List<Person> list = input.mockEntityList();
-        when(personRepository.findAll()).thenReturn(list);
-        List<PersonDTO> people = new ArrayList<>();//personServices.findAll(pageable);
+        List<Person> mockEntityList = input.mockEntityList();
+        Page<Person> mockPage = new PageImpl<>(mockEntityList);
+        when(personRepository.findAll(any(Pageable.class))).thenReturn(mockPage);
+
+        List<PersonDTO> mockDtoList = input.mockDTOList();
+
+        List<EntityModel<PersonDTO>> entityModels = mockDtoList.stream()
+                .map(EntityModel::of)
+                .collect(Collectors.toList());
+
+        PagedModel.PageMetadata pageMetadata = new PagedModel.PageMetadata(
+                mockPage.getSize(),
+                mockPage.getNumber(),
+                mockPage.getTotalElements(),
+                mockPage.getTotalPages()
+        );
+
+        PagedModel<EntityModel<PersonDTO>> mockPagedModel = PagedModel.of(entityModels, pageMetadata);
+        when(assembler.toModel(any(Page.class), any(Link.class))).thenReturn(mockPagedModel);
+
+
+        // Executando o find all
+        PagedModel<EntityModel<PersonDTO>> result = personServices.findAll(PageRequest.of(0, 14));
+
+        List<PersonDTO> people = result.getContent()
+                .stream()
+                .map(EntityModel::getContent)
+                .collect(Collectors.toList());
 
         assertNotNull(people);
         assertEquals(14, people.size());
 
-        // o professor triplicou o código nessa parte, fiz um laço com pequenos ajustes por conta
-        for (int i = 0; i < people.size(); i+=3){
-            var person = people.get(i);
+        validateIndividualPerson(people.get(1), 1);
+        validateIndividualPerson(people.get(4), 4);
+        validateIndividualPerson(people.get(7), 7);
+    }
 
-//        var personOne = people.get(1);
-
+    private static void validateIndividualPerson(PersonDTO person, int i) {
         assertNotNull(person);
         assertNotNull(person.getId());
         assertNotNull(person.getLinks());
 
         assertNotNull(person.getLinks().stream()
                 .anyMatch(link -> link.getRel().value().equals("self")
-                        && link.getHref().endsWith("/api/person/v1/" + person.getId())
+                        && link.getHref().endsWith("/api/person/v1/" + i)
                         && link.getType().equals("GET")
                 ));
 
@@ -138,34 +174,34 @@ class PersonServicesTest {
                 .anyMatch(link -> link.getRel().value().equals("findAll")
                         && link.getHref().endsWith("/api/person/v1")
                         && link.getType().equals("GET")
-                ));
+                )
+        );
 
         assertNotNull(person.getLinks().stream()
                 .anyMatch(link -> link.getRel().value().equals("create")
                         && link.getHref().endsWith("/api/person/v1")
                         && link.getType().equals("POST")
-                ));
+                )
+        );
 
         assertNotNull(person.getLinks().stream()
                 .anyMatch(link -> link.getRel().value().equals("update")
                         && link.getHref().endsWith("/api/person/v1")
                         && link.getType().equals("PUT")
-                ));
+                )
+        );
 
         assertNotNull(person.getLinks().stream()
                 .anyMatch(link -> link.getRel().value().equals("delete")
-                        && link.getHref().endsWith("/api/person/v1/" + person.getId())
+                        && link.getHref().endsWith("/api/person/v1/" + i)
                         && link.getType().equals("DELETE")
-                ));
+                )
+        );
 
-        assertEquals("First Name Test" + person.getId(), person.getFirstName());
-        assertEquals("Last Name Test" + person.getId(), person.getLastName());
-        assertEquals("Address Test" + person.getId(), person.getAddress());
-        String expectedGender = (person.getId() % 2 == 0) ? "Male" : "Female";
-        assertEquals(expectedGender, person.getGender());
-
-//        assertEquals("Female", person.getGender());
-        }
+        assertEquals("Address Test" + i, person.getAddress());
+        assertEquals("First Name Test" + i, person.getFirstName());
+        assertEquals("Last Name Test" + i, person.getLastName());
+        assertEquals(((i % 2) == 0) ? "Male" : "Female", person.getGender());
     }
 
     @Test
@@ -182,14 +218,14 @@ class PersonServicesTest {
 
         assertNotNull(result.getLinks().stream()
                 .anyMatch(link -> link.getRel().value().equals("self")
-                    && link.getHref().endsWith("/api/person/v1/1")
-                    && link.getType().equals("GET")
+                        && link.getHref().endsWith("/api/person/v1/1")
+                        && link.getType().equals("GET")
                 ));
 
         assertNotNull(result.getLinks().stream()
                 .anyMatch(link -> link.getRel().value().equals("findAll")
-                    && link.getHref().endsWith("/api/person/v1")
-                    && link.getType().equals("GET")
+                        && link.getHref().endsWith("/api/person/v1")
+                        && link.getType().equals("GET")
                 ));
 
         assertNotNull(result.getLinks().stream()
