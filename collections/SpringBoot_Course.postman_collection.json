@@ -4294,7 +4294,12 @@
               "name": "Send an e-Mail with Attachment",
               "request": {
                 "method": "POST",
-                "header": [],
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "multipart/form-data"
+                  }
+                ],
                 "body": {
                   "mode": "formdata",
                   "formdata": [

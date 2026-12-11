@@ -4,6 +4,7 @@ import com.udemy.spring_boot.controllers.docs.EmailControllerDocs;
 import com.udemy.spring_boot.data.dto.request.EmailRequestDTO;
 import com.udemy.spring_boot.services.EmailService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -25,7 +26,7 @@ public class EmailController implements EmailControllerDocs {
         return new ResponseEntity<>("e-Mail sent with success", HttpStatus.OK);
     }
 
-    @PostMapping("/withAttachment")
+    @PostMapping(value = "/withAttachment", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Override
     public ResponseEntity<String> sendEmailWithAttachment(
             @RequestParam("emailRequest") String emailRequest,
