@@ -4,14 +4,13 @@ import com.udemy.spring_boot.data.dto.PersonDTO;
 import com.udemy.spring_boot.exception.RequiredObjectIsNullException;
 import com.udemy.spring_boot.model.Person;
 import com.udemy.spring_boot.repository.PersonRepository;
-import com.udemy.spring_boot.services.PersonServices;
+import com.udemy.spring_boot.services.PersonService;
 import com.udemy.spring_boot.unittests.mapper.mocks.MockPerson;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,20 +27,19 @@ import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.Link;
 import org.springframework.hateoas.PagedModel;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS) // objetos instanciados vao durar apenas para essa classe
 @ExtendWith(MockitoExtension.class)
-class PersonServicesTest {
+class PersonServiceTest {
 // Verificar a classe MockPerson para entender essa classe
 
     MockPerson input;
 
     @InjectMocks
-    private PersonServices personServices;
+    private PersonService personService;
 
     @Mock // tipo autowired, mas quem cuida é o mockito
     PersonRepository personRepository;
@@ -65,7 +63,7 @@ class PersonServicesTest {
 
         when(personRepository.save(person)).thenReturn(persisted);
 
-        var result = personServices.create(personDTO);
+        var result = personService.create(personDTO);
 
         assertNotNull(result);
         assertNotNull(result.getId());
@@ -111,7 +109,7 @@ class PersonServicesTest {
     void testCreateWithNullPerson() {
         Exception exception = assertThrows(RequiredObjectIsNullException.class,
                 () -> {
-                    personServices.create(null);
+                    personService.create(null);
                 });
 
         String expectedMessage = "It is not allowed to persist a null object";
@@ -144,7 +142,7 @@ class PersonServicesTest {
 
 
         // Executando o find all
-        PagedModel<EntityModel<PersonDTO>> result = personServices.findAll(PageRequest.of(0, 14));
+        PagedModel<EntityModel<PersonDTO>> result = personService.findAll(PageRequest.of(0, 14));
 
         List<PersonDTO> people = result.getContent()
                 .stream()
@@ -210,7 +208,7 @@ class PersonServicesTest {
         person.setId(1L);
         when(personRepository.findById(1L)).thenReturn(Optional.of(person));
 
-        var result = personServices.findById(1L);
+        var result = personService.findById(1L);
 
         assertNotNull(result);
         assertNotNull(result.getId());
@@ -263,7 +261,7 @@ class PersonServicesTest {
         when(personRepository.findById(1L)).thenReturn(Optional.of(person));
         when(personRepository.save(person)).thenReturn(persisted);
 
-        var result = personServices.update(personDTO);
+        var result = personService.update(personDTO);
 
         assertNotNull(result);
         assertNotNull(result.getId());
@@ -309,7 +307,7 @@ class PersonServicesTest {
     void testUpdateWithNullPerson() {
         Exception exception = assertThrows(RequiredObjectIsNullException.class,
                 () -> {
-                    personServices.update(null);
+                    personService.update(null);
                 });
 
         String expectedMessage = "It is not allowed to persist a null object";
@@ -324,7 +322,7 @@ class PersonServicesTest {
         person.setId(1L);
         when(personRepository.findById(1L)).thenReturn(Optional.of(person));
 
-        personServices.delete(1L);
+        personService.delete(1L);
         verify(personRepository, times(1)).findById(anyLong());
         verify(personRepository, times(1)).delete(any(Person.class));
         verifyNoMoreInteractions(personRepository);

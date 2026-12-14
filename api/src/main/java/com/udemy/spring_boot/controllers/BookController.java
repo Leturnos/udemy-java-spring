@@ -2,7 +2,7 @@ package com.udemy.spring_boot.controllers;
 
 import com.udemy.spring_boot.controllers.docs.BookControllerDocs;
 import com.udemy.spring_boot.data.dto.BookDTO;
-import com.udemy.spring_boot.services.BookServices;
+import com.udemy.spring_boot.services.BookService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 public class BookController implements BookControllerDocs {
 
     @Autowired
-    private BookServices service;
+    private BookService service;
 
     @GetMapping(produces = {
             MediaType.APPLICATION_JSON_VALUE,

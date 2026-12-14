@@ -4,7 +4,7 @@ import com.udemy.spring_boot.controllers.docs.PersonControllerDocs;
 import com.udemy.spring_boot.data.dto.PersonDTO;
 import com.udemy.spring_boot.file.exporter.MediaTypes;
 import com.udemy.spring_boot.file.exporter.factory.FileExporterFactory;
-import com.udemy.spring_boot.services.PersonServices;
+import com.udemy.spring_boot.services.PersonService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
@@ -29,7 +29,7 @@ import java.util.Map;
 public class PersonController implements PersonControllerDocs { // A documentação do Swaager fica na interface PersonControllerDocs
 
     @Autowired // para não precisa do "= new PersonServices();"
-    private PersonServices personServices;
+    private PersonService personService;
 
     @GetMapping(
             produces = {MediaType.APPLICATION_JSON_VALUE,
@@ -44,7 +44,7 @@ public class PersonController implements PersonControllerDocs { // A documentaç
     ) {
         var sortDirection = "desc".equalsIgnoreCase(direction) ? Direction.DESC : Direction.ASC;
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, "firstName"));
-        return ResponseEntity.ok(personServices.findAll(pageable));
+        return ResponseEntity.ok(personService.findAll(pageable));
     }
 
     @GetMapping(
@@ -66,7 +66,7 @@ public class PersonController implements PersonControllerDocs { // A documentaç
         String acceptHeader = request.getHeader(HttpHeaders.ACCEPT);
         String resolvedMediaType = FileExporterFactory.resolveSupportedMediaType(acceptHeader);
 
-        Resource file = personServices.exportPage(pageable, resolvedMediaType);
+        Resource file = personService.exportPage(pageable, resolvedMediaType);
 
         Map<String, String> extensionMap = Map.of(
                 MediaTypes.APPLICATION_XLSX_VALUE, ".xlsx",
@@ -97,7 +97,7 @@ public class PersonController implements PersonControllerDocs { // A documentaç
     ) {
         var sortDirection = "desc".equalsIgnoreCase(direction) ? Direction.DESC : Direction.ASC;
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, "firstName"));
-        return ResponseEntity.ok(personServices.findByName(firstName, pageable));
+        return ResponseEntity.ok(personService.findByName(firstName, pageable));
     }
 
     //@CrossOrigin(origins = "http://localhost:8080")
@@ -108,7 +108,7 @@ public class PersonController implements PersonControllerDocs { // A documentaç
     )
     @Override
     public PersonDTO findById(@PathVariable("id") Long id) {
-        return personServices.findById(id);
+        return personService.findById(id);
     }
 
     @GetMapping(value = "/export/{id}", produces = MediaType.APPLICATION_PDF_VALUE)
@@ -118,7 +118,7 @@ public class PersonController implements PersonControllerDocs { // A documentaç
         if (acceptHeader == null || acceptHeader.isBlank() || "*/*".equals(acceptHeader.trim())) {
             acceptHeader = MediaTypes.APPLICATION_PDF_VALUE;
         }
-        Resource file = personServices.exportPerson(id, acceptHeader);
+        Resource file = personService.exportPerson(id, acceptHeader);
 
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_PDF)
@@ -133,7 +133,7 @@ public class PersonController implements PersonControllerDocs { // A documentaç
     )
     @Override
     public PersonDTO create(@RequestBody PersonDTO person) { // sem o RequestBody, não conseguimos pegar os valores do body
-        return personServices.create(person);
+        return personService.create(person);
     }
 
     @PostMapping(
@@ -143,7 +143,7 @@ public class PersonController implements PersonControllerDocs { // A documentaç
     )
     @Override
     public List<PersonDTO> massCreation(@RequestParam("file") MultipartFile file) {
-        return personServices.massCreation(file);
+        return personService.massCreation(file);
     }
 
     @PutMapping(
@@ -154,7 +154,7 @@ public class PersonController implements PersonControllerDocs { // A documentaç
     @Override
     public PersonDTO update(@PathVariable(value = "id") Long id, @RequestBody PersonDTO person) {
         person.setId(id);
-        return personServices.update(person);
+        return personService.update(person);
     }
 
     @PatchMapping(value = "/{id}",
@@ -164,13 +164,13 @@ public class PersonController implements PersonControllerDocs { // A documentaç
     )
     @Override
     public PersonDTO disablePerson(@PathVariable("id") Long id) {
-        return personServices.disablePerson(id);
+        return personService.disablePerson(id);
     }
 
     @DeleteMapping(value = "/{id}")
     @Override
     public ResponseEntity<?> delete(@PathVariable("id") Long id) {
-        personServices.delete(id);
+        personService.delete(id);
 
         return ResponseEntity.noContent().build();
     }
