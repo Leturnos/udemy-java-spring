@@ -64,7 +64,7 @@ Repositório dos estudos do curso **Spring Boot 2026 REST API's do 0 à AWS e GC
 mvn test-compile
 
 # Executar testes unitários da API principal (não exige Docker)
-mvn -pl api test -Dtest="ObjectMapperTests,BookServicesTest,PersonServicesTest"
+mvn -pl api test -Dtest="ObjectMapperTests,BookServiceTest,PersonServiceTest,PdfExporterTest"
 
 # Executar todos os testes da API (inclui Testcontainers — exige Docker ativo)
 mvn -pl api test
@@ -79,10 +79,11 @@ Mais detalhes específicos da API (endpoints, content negotiation, variáveis de
 
 ## Stack Principal
 
-- **Backend**: Java 21, Spring Boot 3.5.6 (`spring-boot-starter-web`, `data-jpa`, `hateoas`)
-- **Banco e Migrations**: MySQL 9.4, Flyway (`V1` a `V6`)
+- **Backend**: Java 21, Spring Boot 3.5.6 (`spring-boot-starter-web`, `data-jpa`, `hateoas`, `security`, `mail`)
+- **Segurança**: Spring Security (stateless), Auth0 `java-jwt` (access & refresh tokens), PBKDF2
+- **Banco e Migrations**: MySQL 9.4, Flyway (`V1` a `V18`)
 - **Mapeamento e Serialização**: Dozer Mapper, Jackson (JSON, XML e YAML)
-- **Arquivos e Planilhas**: Multipart Upload/Download, Apache Commons CSV, Apache POI (`.xlsx`)
+- **Arquivos, Planilhas e Relatórios**: Multipart Upload/Download, Apache Commons CSV, Apache POI (`.xlsx`), JasperReports (`.pdf`), ZXing (QR Code)
 - **Documentação**: SpringDoc OpenAPI (`swagger-ui`)
 - **Qualidade e Testes**: JUnit 5, Mockito, Testcontainers (`mysql`), REST Assured
 
@@ -115,6 +116,7 @@ Para manter o repositório limpo sem perder nenhum estágio intermediário do cu
 | `study/sec-22` | Excel and CSV processing |
 | `study/sec-23` | JasperReports PDF export and QR Code |
 | `study/sec-24` | Email sending with Spring Mail and attachments |
+| `study/sec-25` | Spring Security and JWT authentication |
 | `archive/pre-refactor-2026-11` | Snapshot completo anterior à consolidação do monorepo |
 
 Para consultar uma seção antiga sem alterar a branch atual:

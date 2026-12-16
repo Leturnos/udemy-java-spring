@@ -6,6 +6,13 @@ Aplicação RESTful principal construída ao longo do curso com **Spring Boot 3.
 
 ## Funcionalidades e Endpoints
 
+> **Autenticação:** todas as rotas em `/api/**` exigem o header `Authorization: Bearer <accessToken>` obtido em `POST /auth/signin`.
+
+### Authentication (`/auth`)
+- `POST /auth/signin` — Autentica credenciais (`username`, `password`) e retorna `accessToken` e `refreshToken` JWT
+- `PUT /auth/refresh/{username}` — Renova os tokens enviando o `refreshToken` no header `Authorization: Bearer <refreshToken>`
+- `POST /auth/createUser` — Cria um novo usuário com senha encriptada em PBKDF2 *(endpoint apenas para estudo)*
+
 ### People (`/api/person/v1`)
 - `GET /api/person/v1` — Lista paginada (`page`, `size`, `direction`) com links HATEOAS/HAL
 - `GET /api/person/v1/findPeopleByName/{firstName}` — Busca paginada por nome
@@ -63,6 +70,7 @@ Todas as configurações possuem valores default para desenvolvimento local em `
 | `UPLOAD_DIR` | `../upload-dir` | Diretório de armazenamento de uploads |
 | `EMAIL_USERNAME` | *(vazio)* | Usuário/e-mail SMTP |
 | `EMAIL_PASSWORD` | *(vazio)* | Senha ou App Password SMTP |
+| `JWT_SECRET_KEY` | `secret` | Chave secreta usada para assinar tokens JWT |
 
 ### Datasets e Migrations
 - Migrations Flyway em `src/main/resources/db/migration/`.
@@ -83,7 +91,7 @@ mvn spring-boot:run
 mvn flyway:migrate
 
 # Rodar testes unitários (sem Docker)
-mvn test -Dtest="ObjectMapperTests,BookServicesTest,PersonServicesTest"
+mvn test -Dtest="ObjectMapperTests,BookServiceTest,PersonServiceTest,PdfExporterTest"
 
 # Rodar todos os testes (unitários + integração com Testcontainers)
 mvn test
