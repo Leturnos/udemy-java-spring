@@ -47,6 +47,8 @@ logging:
 #      root: WARN
     com.udemy.spring_boot: DEBUG
 springdoc:
-  paths-to-match: /api/**/v1/** # ** substitui o nome do controller e o id
+  paths-to-match:
+    - /api/**/v1/**
+    - /auth/**
   swagger-ui:
-    use-root-path: true
+    use-root-path: false
