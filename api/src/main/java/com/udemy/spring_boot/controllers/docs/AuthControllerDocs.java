@@ -52,4 +52,25 @@ public interface AuthControllerDocs {
             }
     )
     ResponseEntity<?> refreshToken(String username, String refreshToken);
+
+    @Operation(summary = "Creates a new user",
+            description = "Registers a new user with an encrypted password (study endpoint only)",
+            tags = {"Authentication Endpoint"},
+            responses = {
+                    @ApiResponse(
+                            description = "Success",
+                            responseCode = "200",
+                            content = @Content(
+                                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                    schema = @Schema(implementation = AccountCredentialsDTO.class)
+                            )
+                    ),
+                    @ApiResponse(description = "Bad Request", responseCode = "400", content = @Content),
+                    @ApiResponse(description = "Unauthorized", responseCode = "401", content = @Content),
+                    @ApiResponse(description = "Forbidden", responseCode = "403", content = @Content),
+                    @ApiResponse(description = "Internal Server Error", responseCode = "500", content = @Content)
+            }
+    )
+    AccountCredentialsDTO create(AccountCredentialsDTO credentialsDTO);
+
 }
