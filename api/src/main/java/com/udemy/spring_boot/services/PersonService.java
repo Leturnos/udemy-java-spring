@@ -18,7 +18,6 @@ import com.udemy.spring_boot.repository.PersonRepository;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
@@ -43,17 +42,20 @@ public class PersonService {
 
     private Logger logger = LoggerFactory.getLogger(PersonService.class.getName());
 
-    @Autowired
-    PersonRepository personRepository;
+    private final PersonRepository personRepository;
 
-    @Autowired
-    FileImporterFactory importer;
+    private final FileImporterFactory importer;
 
-    @Autowired
-    FileExporterFactory exporter;
+    private final FileExporterFactory exporter;
 
-    @Autowired
-    PagedResourcesAssembler<PersonDTO> assembler;
+    private final PagedResourcesAssembler<PersonDTO> assembler;
+
+    public PersonService(PersonRepository personRepository, FileImporterFactory importer, FileExporterFactory exporter, PagedResourcesAssembler<PersonDTO> assembler) {
+        this.personRepository = personRepository;
+        this.importer = importer;
+        this.exporter = exporter;
+        this.assembler = assembler;
+    }
 
     public PersonDTO create(PersonDTO person) {
 

@@ -8,7 +8,6 @@ import com.udemy.spring_boot.file.exporter.impl.PdfExporter;
 import com.udemy.spring_boot.file.exporter.impl.XlsxExporter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
@@ -20,8 +19,11 @@ import java.util.List;
 public class FileExporterFactory {
     private Logger logger = LoggerFactory.getLogger(FileExporterFactory.class);
 
-    @Autowired
-    private ApplicationContext context;
+    private final ApplicationContext context;
+
+    public FileExporterFactory(ApplicationContext context) {
+        this.context = context;
+    }
 
     public PersonExporter getExporter(String acceptHeader) throws Exception {
         String resolvedMediaType = resolveSupportedMediaType(acceptHeader);

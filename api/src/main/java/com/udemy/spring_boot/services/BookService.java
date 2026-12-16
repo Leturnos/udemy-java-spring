@@ -8,7 +8,6 @@ import com.udemy.spring_boot.model.Book;
 import com.udemy.spring_boot.repository.BookRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedResourcesAssembler;
 import org.springframework.hateoas.EntityModel;
@@ -25,11 +24,14 @@ public class BookService {
 
     private Logger logger = LoggerFactory.getLogger(BookService.class.getName());
 
-    @Autowired
-    BookRepository repository;
+    private final BookRepository repository;
 
-    @Autowired
-    PagedResourcesAssembler<BookDTO> assembler;
+    private final PagedResourcesAssembler<BookDTO> assembler;
+
+    public BookService(BookRepository repository, PagedResourcesAssembler<BookDTO> assembler) {
+        this.repository = repository;
+        this.assembler = assembler;
+    }
 
     public PagedModel<EntityModel<BookDTO>> findAll(Pageable pageable) {
 

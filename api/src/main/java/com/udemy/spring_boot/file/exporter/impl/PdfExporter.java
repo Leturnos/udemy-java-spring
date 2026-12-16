@@ -5,7 +5,6 @@ import com.udemy.spring_boot.file.exporter.contract.PersonExporter;
 import com.udemy.spring_boot.services.QRCodeService;
 import net.sf.jasperreports.engine.*;
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
@@ -22,8 +21,11 @@ public class PdfExporter implements PersonExporter {
 
     private static final String DEFAULT_PROFILE_URL = "https://github.com/Leturnos/udemy-java-spring";
 
-    @Autowired
-    private QRCodeService service;
+    private final QRCodeService service;
+
+    public PdfExporter(QRCodeService service) {
+        this.service = service;
+    }
 
     @Override
     public Resource exportPeople(List<PersonDTO> people) throws Exception {

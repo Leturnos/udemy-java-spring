@@ -6,7 +6,6 @@ import com.udemy.spring_boot.file.exporter.MediaTypes;
 import com.udemy.spring_boot.file.exporter.factory.FileExporterFactory;
 import com.udemy.spring_boot.services.PersonService;
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -28,8 +27,11 @@ import java.util.Map;
 @RequestMapping("/api/person/v1")
 public class PersonController implements PersonControllerDocs { // A documentação do Swaager fica na interface PersonControllerDocs
 
-    @Autowired // para não precisa do "= new PersonServices();"
-    private PersonService personService;
+    private final PersonService personService;
+
+    public PersonController(PersonService personService) {
+        this.personService = personService;
+    }
 
     @GetMapping(
             produces = {MediaType.APPLICATION_JSON_VALUE,
