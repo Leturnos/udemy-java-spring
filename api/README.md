@@ -1,6 +1,6 @@
 # API Principal (`api/`)
 
-Aplicação RESTful principal construída ao longo do curso com **Spring Boot 3.5.6** e **Java 21**, reunindo CRUD completo, paginação HAL, HATEOAS, content negotiation, upload/download de arquivos e importação de planilhas CSV/XLSX (seção 22 em andamento).
+Aplicação RESTful principal construída ao longo do curso com **Spring Boot 3.5.6** e **Java 21**, reunindo CRUD completo, paginação HAL, HATEOAS, content negotiation, upload/download de arquivos, importação de planilhas CSV/XLSX, etc.
 
 ---
 
@@ -65,7 +65,7 @@ Todas as configurações possuem valores default para desenvolvimento local em `
 | `EMAIL_PASSWORD` | *(vazio)* | Senha ou App Password SMTP |
 
 ### Datasets e Migrations
-- Migrations Flyway (`V1` a `V12`) em `src/main/resources/db/migration/`.
+- Migrations Flyway em `src/main/resources/db/migration/`.
 - Planilhas de exemplo (`people-import.csv` e `people-import.xlsx`) em `src/main/resources/dataset/`.
 
 ---
@@ -90,5 +90,5 @@ mvn test
 ```
 
 ### Postman & Swagger
-- **Swagger UI**: `http://localhost:8080/swagger-ui.html`
+- **Swagger UI**: `http://localhost:8080/swagger-ui/index.html`
 - **Importação dinâmica no Postman**: cole `http://localhost:8080/v3/api-docs` no campo **Import** com a aplicação em execução, ou utilize os arquivos versionados em `../collections/`.

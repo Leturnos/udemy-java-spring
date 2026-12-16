@@ -51,7 +51,7 @@ Repositório dos estudos do curso **Spring Boot 2026 REST API's do 0 à AWS e GC
    ```
 
 4. **Acesse a documentação e endpoints**:
-   - **Swagger UI**: `http://localhost:8080/swagger-ui.html` (redireciona pela raiz `http://localhost:8080/`)
+   - **Swagger UI**: `http://localhost:8080/swagger-ui/index.html`
    - **OpenAPI Spec**: `http://localhost:8080/v3/api-docs`
    - **Postman**: importe os arquivos em `collections/` (`SpringBoot_Course.postman_collection.json` e `Dev_Environment.postman_environment.json`) ou importe diretamente via URL do `/v3/api-docs`.
 
