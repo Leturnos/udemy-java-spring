@@ -32,4 +32,24 @@ public interface AuthControllerDocs {
             }
     )
     ResponseEntity<?> signIn(AccountCredentialsDTO credentialsDTO);
+
+    @Operation(summary = "Refresh token for authenticated user and returns a token",
+            description = "Validates a refresh token and generates a new access and refresh JWT token",
+            tags = {"Authentication Endpoint"},
+            responses = {
+                    @ApiResponse(
+                            description = "Success",
+                            responseCode = "200",
+                            content = @Content(
+                                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                    schema = @Schema(implementation = TokenDTO.class)
+                            )
+                    ),
+                    @ApiResponse(description = "Bad Request", responseCode = "400", content = @Content),
+                    @ApiResponse(description = "Unauthorized", responseCode = "401", content = @Content),
+                    @ApiResponse(description = "Forbidden", responseCode = "403", content = @Content),
+                    @ApiResponse(description = "Internal Server Error", responseCode = "500", content = @Content)
+            }
+    )
+    ResponseEntity<?> refreshToken(String username, String refreshToken);
 }

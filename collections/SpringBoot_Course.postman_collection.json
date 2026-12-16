@@ -4472,6 +4472,66 @@
             "description": "Authenticates an user and returns an access and refresh JWT token"
           },
           "response": []
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code <= 299) {",
+                  "    try {",
+                  "        const jsonData = pm.response.json();",
+                  "        pm.environment.set(\"accessToken\", jsonData.accessToken);",
+                  "        pm.environment.set(\"refreshToken\", jsonData.refreshToken);",
+                  "    } catch (e) {",
+                  "        console.error(\"Failed to parse auth response JSON:\", e);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{refreshToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh/:username",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "refresh",
+                ":username"
+              ],
+              "variable": [
+                {
+                  "key": "username",
+                  "value": "leandro"
+                }
+              ]
+            },
+            "description": "Validates a refresh token and generates a new access and refresh JWT token"
+          },
+          "response": []
         }
       ]
     }
