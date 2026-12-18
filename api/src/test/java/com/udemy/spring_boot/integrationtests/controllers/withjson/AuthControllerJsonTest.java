@@ -1,13 +1,13 @@
 package com.udemy.spring_boot.integrationtests.controllers.withjson;
 
 import com.udemy.spring_boot.config.TestConfigs;
-import com.udemy.spring_boot.integrationtests.dto.AccountCredentialsDTO;
 import com.udemy.spring_boot.integrationtests.dto.TokenDTO;
 import com.udemy.spring_boot.integrationtests.testcontainer.AbstractIntegrationTest;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 
+import static com.udemy.spring_boot.integrationtests.testcontainer.AuthTestHelper.authenticate;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -18,22 +18,22 @@ class AuthControllerJsonTest extends AbstractIntegrationTest {
     private static TokenDTO tokenDTO;
 
     @Test
-    @Order(1)
-    void signin() {
-        AccountCredentialsDTO credentialsDTO = new AccountCredentialsDTO("leandro", "admin123");
-
-        tokenDTO = given()
-                .basePath("/auth/signin")
+    @Order(0)
+    void withoutSignin() {
+        given()
+                .basePath("/api/person/v1")
                 .port(TestConfigs.SERVER_PORT)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
-                .body(credentialsDTO)
                 .when()
-                .post()
+                .get()
                 .then()
-                .statusCode(200)
-                .extract()
-                .body()
-                .as(TokenDTO.class);
+                .statusCode(403);
+    }
+
+    @Test
+    @Order(1)
+    void signin() {
+        tokenDTO = authenticate();
 
         assertNotNull(tokenDTO.accessToken());
         assertNotNull(tokenDTO.refreshToken());
