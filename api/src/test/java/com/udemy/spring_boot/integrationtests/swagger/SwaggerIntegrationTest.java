@@ -11,18 +11,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
 class SwaggerIntegrationTest extends AbstractIntegrationTest {
 
-	@Test
-	void shouldDisplaySwaggerUIPage() {
-	    var bodyContent = given()
-            .basePath("/swagger-ui/index.html")
+    @Test
+    void shouldDisplaySwaggerUIPage() {
+        var bodyContent = given()
+                .basePath("/swagger-ui/index.html")
                 .port(TestConfigs.SERVER_PORT)
-            .when()
+                .when()
                 .get()
-            .then()
+                .then()
                 .statusCode(200)
-            .extract()
+                .extract()
                 .body()
-                    .asString();
+                .asString();
 
         assertTrue(bodyContent.contains("Swagger UI"));
     }

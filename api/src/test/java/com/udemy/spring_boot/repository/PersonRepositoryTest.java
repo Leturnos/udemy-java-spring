@@ -30,7 +30,7 @@ class PersonRepositoryTest extends AbstractIntegrationTest {
         person = personRepository
                 .findPeopleByName("Leandro", pageable)
                 .getContent()
-                .get(0);
+                .getFirst();
 
         assertNotNull(person);
         assertNotNull(person.getId());
@@ -51,7 +51,7 @@ class PersonRepositoryTest extends AbstractIntegrationTest {
         Person person = personRepository
                 .findPeopleByName("Leandro", pageable)
                 .getContent()
-                .get(0);
+                .getFirst();
 
         Long id = person.getId();
         personRepository.disablePerson(id);
