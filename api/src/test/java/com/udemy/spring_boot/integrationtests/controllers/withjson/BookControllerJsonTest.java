@@ -4,7 +4,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.udemy.spring_boot.config.TestConfigs;
+import com.udemy.spring_boot.integrationtests.dto.AccountCredentialsDTO;
 import com.udemy.spring_boot.integrationtests.dto.BookDTO;
+import com.udemy.spring_boot.integrationtests.dto.TokenDTO;
 import com.udemy.spring_boot.integrationtests.dto.Wrapper.json.BookHalPagedModel;
 import com.udemy.spring_boot.integrationtests.testcontainer.AbstractIntegrationTest;
 import io.restassured.builder.RequestSpecBuilder;
@@ -18,6 +20,7 @@ import org.springframework.http.MediaType;
 
 import java.util.Date;
 
+import static com.udemy.spring_boot.integrationtests.testcontainer.AuthTestHelper.authenticate;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -29,6 +32,7 @@ class BookControllerJsonTest extends AbstractIntegrationTest {
     private static ObjectMapper objectMapper;
 
     private static BookDTO book;
+    private static TokenDTO tokenDTO;
 
     @BeforeAll
     static void setUp() {
@@ -39,29 +43,36 @@ class BookControllerJsonTest extends AbstractIntegrationTest {
     }
 
     @Test
+    @Order(0)
+    void signin() {
+        tokenDTO = authenticate();
+    }
+
+    @Test
     @Order(1)
     void createTest() throws JsonProcessingException {
         mockBook();
 
         specification = new RequestSpecBuilder()
-            .addHeader(TestConfigs.HEADER_PARAM_ORIGIN, TestConfigs.ORIGIN_GOOGLE)
-            .setBasePath("/api/book/v1")
-            .setPort(TestConfigs.SERVER_PORT)
+                .addHeader(TestConfigs.HEADER_PARAM_ORIGIN, TestConfigs.ORIGIN_GOOGLE)
+                .addHeader(TestConfigs.HEADER_PARAM_AUTHORIZATION, "Bearer " + tokenDTO.accessToken())
+                .setBasePath("/api/book/v1")
+                .setPort(TestConfigs.SERVER_PORT)
                 .addFilter(new RequestLoggingFilter(LogDetail.ALL))
                 .addFilter(new ResponseLoggingFilter(LogDetail.ALL))
-            .build();
+                .build();
 
         var content = given(specification)
-            .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .body(book)
-            .when()
+                .when()
                 .post()
-            .then()
+                .then()
                 .statusCode(200)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
-            .extract()
+                .extract()
                 .body()
-                    .asString();
+                .asString();
 
         BookDTO createdBook = objectMapper.readValue(content, BookDTO.class);
         book = createdBook;
@@ -72,7 +83,7 @@ class BookControllerJsonTest extends AbstractIntegrationTest {
         assertEquals("Nigel Poulton", book.getAuthor());
         assertEquals(55.99, book.getPrice());
     }
-    
+
     @Test
     @Order(2)
     void updateTest() throws JsonProcessingException {
@@ -80,17 +91,17 @@ class BookControllerJsonTest extends AbstractIntegrationTest {
         book.setTitle("Docker Deep Dive - Updated");
 
         var content = given(specification)
-            .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .body(book)
                 .pathParam("id", book.getId())
-            .when()
+                .when()
                 .put("{id}")
-            .then()
+                .then()
                 .statusCode(200)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
-            .extract()
+                .extract()
                 .body()
-                    .asString();
+                .asString();
 
         BookDTO createdBook = objectMapper.readValue(content, BookDTO.class);
         book = createdBook;
@@ -110,16 +121,16 @@ class BookControllerJsonTest extends AbstractIntegrationTest {
     void findByIdTest() throws JsonProcessingException {
 
         var content = given(specification)
-                    .contentType(MediaType.APPLICATION_JSON_VALUE)
-                    .pathParam("id", book.getId())
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .pathParam("id", book.getId())
                 .when()
-                    .get("{id}")
+                .get("{id}")
                 .then()
-                    .statusCode(200)
-                    .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .statusCode(200)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .extract()
-                    .body()
-                        .asString();
+                .body()
+                .asString();
 
         BookDTO createdBook = objectMapper.readValue(content, BookDTO.class);
         book = createdBook;
@@ -140,9 +151,9 @@ class BookControllerJsonTest extends AbstractIntegrationTest {
 
         given(specification)
                 .pathParam("id", book.getId())
-            .when()
+                .when()
                 .delete("{id}")
-            .then()
+                .then()
                 .statusCode(204);
     }
 
@@ -153,7 +164,7 @@ class BookControllerJsonTest extends AbstractIntegrationTest {
 
         var content = given(specification)
                 .accept(MediaType.APPLICATION_JSON_VALUE)
-                .queryParams("page", 0 , "size", 12, "direction", "asc")
+                .queryParams("page", 0, "size", 12, "direction", "asc")
                 .when()
                 .get()
                 .then()
@@ -168,7 +179,7 @@ class BookControllerJsonTest extends AbstractIntegrationTest {
 
         assertEquals(12, books.size());
 
-        BookDTO bookOne = books.get(0);
+        BookDTO bookOne = books.getFirst();
 
         assertNotNull(bookOne.getId());
         assertNotNull(bookOne.getTitle());
@@ -194,7 +205,7 @@ class BookControllerJsonTest extends AbstractIntegrationTest {
     private void mockBook() {
         book.setTitle("Docker Deep Dive");
         book.setAuthor("Nigel Poulton");
-        book.setPrice(Double.valueOf(55.99));
+        book.setPrice(55.99);
         book.setLaunchDate(new Date());
     }
 }

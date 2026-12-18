@@ -3,7 +3,9 @@ package com.udemy.spring_boot.integrationtests.controllers.withxml;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.udemy.spring_boot.config.TestConfigs;
+import com.udemy.spring_boot.integrationtests.dto.AccountCredentialsDTO;
 import com.udemy.spring_boot.integrationtests.dto.PersonDTO;
+import com.udemy.spring_boot.integrationtests.dto.TokenDTO;
 import com.udemy.spring_boot.integrationtests.dto.Wrapper.PersonPagedModel;
 import com.udemy.spring_boot.integrationtests.testcontainer.AbstractIntegrationTest;
 import io.restassured.builder.RequestSpecBuilder;
@@ -18,6 +20,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 
 import java.util.List;
 
+import static com.udemy.spring_boot.integrationtests.testcontainer.AuthTestHelper.authenticate;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -29,6 +32,7 @@ class PersonControllerXmlTest extends AbstractIntegrationTest {
     private static XmlMapper objectMapper;
 
     private static PersonDTO person;
+    private static TokenDTO tokenDTO;
 
     @BeforeAll
     static void setUp() {
@@ -39,30 +43,37 @@ class PersonControllerXmlTest extends AbstractIntegrationTest {
     }
 
     @Test
+    @Order(0)
+    void signin() {
+        tokenDTO = authenticate();
+    }
+
+    @Test
     @Order(1)
     void createTest() throws JsonProcessingException {
         mockPerson();
 
         specification = new RequestSpecBuilder()
-            .addHeader(TestConfigs.HEADER_PARAM_ORIGIN, TestConfigs.ORIGIN_GOOGLE)
-            .setBasePath("/api/person/v1")
-            .setPort(TestConfigs.SERVER_PORT)
+                .addHeader(TestConfigs.HEADER_PARAM_ORIGIN, TestConfigs.ORIGIN_GOOGLE)
+                .addHeader(TestConfigs.HEADER_PARAM_AUTHORIZATION, "Bearer " + tokenDTO.accessToken())
+                .setBasePath("/api/person/v1")
+                .setPort(TestConfigs.SERVER_PORT)
                 .addFilter(new RequestLoggingFilter(LogDetail.ALL))
                 .addFilter(new ResponseLoggingFilter(LogDetail.ALL))
-            .build();
+                .build();
 
         var bodyContent = given(specification)
-            .contentType(MediaType.APPLICATION_XML_VALUE)
-            .accept(MediaType.APPLICATION_XML_VALUE)
+                .contentType(MediaType.APPLICATION_XML_VALUE)
+                .accept(MediaType.APPLICATION_XML_VALUE)
                 .body(person)
-            .when()
+                .when()
                 .post()
-            .then()
+                .then()
                 .statusCode(200)
                 .contentType(MediaType.APPLICATION_XML_VALUE)
-            .extract()
+                .extract()
                 .body()
-                    .asString();
+                .asString();
 
         PersonDTO createdPerson = objectMapper.readValue(bodyContent, PersonDTO.class);
         person = createdPerson;
@@ -77,25 +88,25 @@ class PersonControllerXmlTest extends AbstractIntegrationTest {
         assertTrue(createdPerson.getEnabled());
 
     }
-    
+
     @Test
     @Order(2)
     void updateTest() throws JsonProcessingException {
         person.setLastName("Benedict Torvalds");
 
         var bodyContent = given(specification)
-            .contentType(MediaType.APPLICATION_XML_VALUE)
-            .accept(MediaType.APPLICATION_XML_VALUE)
+                .contentType(MediaType.APPLICATION_XML_VALUE)
+                .accept(MediaType.APPLICATION_XML_VALUE)
                 .body(person)
                 .pathParam("id", person.getId())
-            .when()
+                .when()
                 .put("{id}")
-            .then()
+                .then()
                 .statusCode(200)
                 .contentType(MediaType.APPLICATION_XML_VALUE)
-            .extract()
+                .extract()
                 .body()
-                    .asString();
+                .asString();
 
         PersonDTO createdPerson = objectMapper.readValue(bodyContent, PersonDTO.class);
         person = createdPerson;
@@ -118,15 +129,15 @@ class PersonControllerXmlTest extends AbstractIntegrationTest {
         var bodyContent = given(specification)
                 .contentType(MediaType.APPLICATION_XML_VALUE)
                 .accept(MediaType.APPLICATION_XML_VALUE)
-                    .pathParam("id", person.getId())
+                .pathParam("id", person.getId())
                 .when()
-                    .get("{id}")
+                .get("{id}")
                 .then()
-                    .statusCode(200)
-                    .contentType(MediaType.APPLICATION_XML_VALUE)
+                .statusCode(200)
+                .contentType(MediaType.APPLICATION_XML_VALUE)
                 .extract()
-                    .body()
-                        .asString();
+                .body()
+                .asString();
 
         PersonDTO createdPerson = objectMapper.readValue(bodyContent, PersonDTO.class);
         person = createdPerson;
@@ -147,15 +158,15 @@ class PersonControllerXmlTest extends AbstractIntegrationTest {
 
         var bodyContent = given(specification)
                 .accept(MediaType.APPLICATION_XML_VALUE)
-                    .pathParam("id", person.getId())
+                .pathParam("id", person.getId())
                 .when()
-                    .patch("{id}")
+                .patch("{id}")
                 .then()
-                    .statusCode(200)
-                    .contentType(MediaType.APPLICATION_XML_VALUE)
+                .statusCode(200)
+                .contentType(MediaType.APPLICATION_XML_VALUE)
                 .extract()
-                    .body()
-                        .asString();
+                .body()
+                .asString();
 
         PersonDTO createdPerson = objectMapper.readValue(bodyContent, PersonDTO.class);
         person = createdPerson;
@@ -176,9 +187,9 @@ class PersonControllerXmlTest extends AbstractIntegrationTest {
 
         given(specification)
                 .pathParam("id", person.getId())
-            .when()
+                .when()
                 .delete("{id}")
-            .then()
+                .then()
                 .statusCode(204);
     }
 
@@ -245,7 +256,7 @@ class PersonControllerXmlTest extends AbstractIntegrationTest {
         PersonPagedModel wrapper = objectMapper.readValue(content, PersonPagedModel.class);
         List<PersonDTO> people = wrapper.getContent();
 
-        PersonDTO personOne = people.get(0);
+        PersonDTO personOne = people.getFirst();
 
         assertNotNull(personOne.getId());
         assertTrue(personOne.getId() > 0);

@@ -1,9 +1,10 @@
 package com.udemy.spring_boot.integrationtests.controllers.withyaml;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.udemy.spring_boot.config.TestConfigs;
 import com.udemy.spring_boot.integrationtests.controllers.withyaml.mapper.YAMLMapper;
+import com.udemy.spring_boot.integrationtests.dto.AccountCredentialsDTO;
 import com.udemy.spring_boot.integrationtests.dto.BookDTO;
+import com.udemy.spring_boot.integrationtests.dto.TokenDTO;
 import com.udemy.spring_boot.integrationtests.dto.Wrapper.BookPagedModel;
 import com.udemy.spring_boot.integrationtests.testcontainer.AbstractIntegrationTest;
 import io.restassured.builder.RequestSpecBuilder;
@@ -21,6 +22,7 @@ import org.springframework.http.MediaType;
 import java.util.Date;
 import java.util.List;
 
+import static com.udemy.spring_boot.integrationtests.testcontainer.AuthTestHelper.authenticate;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -33,6 +35,7 @@ class BookControllerYamlTest extends AbstractIntegrationTest {
     private static YAMLMapper objectMapper;
 
     private static BookDTO book;
+    private static TokenDTO tokenDTO;
 
     @BeforeAll
     static void setUp() {
@@ -41,35 +44,42 @@ class BookControllerYamlTest extends AbstractIntegrationTest {
     }
 
     @Test
+    @Order(0)
+    void signin() {
+        tokenDTO = authenticate();
+    }
+
+    @Test
     @Order(1)
     void createTest() {
         mockBook();
 
         specification = new RequestSpecBuilder()
-            .addHeader(TestConfigs.HEADER_PARAM_ORIGIN, TestConfigs.ORIGIN_GOOGLE)
-            .setBasePath("/api/book/v1")
-            .setPort(TestConfigs.SERVER_PORT)
+                .addHeader(TestConfigs.HEADER_PARAM_ORIGIN, TestConfigs.ORIGIN_GOOGLE)
+                .addHeader(TestConfigs.HEADER_PARAM_AUTHORIZATION, "Bearer " + tokenDTO.accessToken())
+                .setBasePath("/api/book/v1")
+                .setPort(TestConfigs.SERVER_PORT)
                 .addFilter(new RequestLoggingFilter(LogDetail.ALL))
                 .addFilter(new ResponseLoggingFilter(LogDetail.ALL))
-            .build();
+                .build();
 
         var createdBook = given().config(
-                RestAssuredConfig.config()
-                    .encoderConfig(
-                        EncoderConfig.encoderConfig().
-                            encodeContentTypeAs(MediaType.APPLICATION_YAML_VALUE, ContentType.TEXT))
+                        RestAssuredConfig.config()
+                                .encoderConfig(
+                                        EncoderConfig.encoderConfig().
+                                                encodeContentTypeAs(MediaType.APPLICATION_YAML_VALUE, ContentType.TEXT))
                 ).spec(specification)
-            .contentType(MediaType.APPLICATION_YAML_VALUE)
-            .accept(MediaType.APPLICATION_YAML_VALUE)
+                .contentType(MediaType.APPLICATION_YAML_VALUE)
+                .accept(MediaType.APPLICATION_YAML_VALUE)
                 .body(book, objectMapper)
-            .when()
+                .when()
                 .post()
-            .then()
+                .then()
                 .statusCode(200)
                 .contentType(MediaType.APPLICATION_YAML_VALUE)
-            .extract()
+                .extract()
                 .body()
-                    .as(BookDTO.class, objectMapper);
+                .as(BookDTO.class, objectMapper);
 
         book = createdBook;
 
@@ -78,13 +88,11 @@ class BookControllerYamlTest extends AbstractIntegrationTest {
         assertEquals("Docker Deep Dive", book.getTitle());
         assertEquals("Nigel Poulton", book.getAuthor());
         assertEquals(55.99, book.getPrice());
-
     }
-    
+
     @Test
     @Order(2)
     void updateTest() {
-
         book.setTitle("Docker Deep Dive - Updated");
 
         var createdBook = given().config(
@@ -93,16 +101,16 @@ class BookControllerYamlTest extends AbstractIntegrationTest {
                                         EncoderConfig.encoderConfig().
                                                 encodeContentTypeAs(MediaType.APPLICATION_YAML_VALUE, ContentType.TEXT))
                 ).spec(specification)
-            .contentType(MediaType.APPLICATION_YAML_VALUE)
-            .accept(MediaType.APPLICATION_YAML_VALUE)
+                .contentType(MediaType.APPLICATION_YAML_VALUE)
+                .accept(MediaType.APPLICATION_YAML_VALUE)
                 .body(book, objectMapper)
                 .pathParam("id", book.getId())
-            .when()
+                .when()
                 .put("{id}")
-            .then()
+                .then()
                 .statusCode(200)
                 .contentType(MediaType.APPLICATION_YAML_VALUE)
-            .extract()
+                .extract()
                 .body()
                 .as(BookDTO.class, objectMapper);
 
@@ -113,13 +121,11 @@ class BookControllerYamlTest extends AbstractIntegrationTest {
         assertEquals("Docker Deep Dive - Updated", book.getTitle());
         assertEquals("Nigel Poulton", book.getAuthor());
         assertEquals(55.99, book.getPrice());
-
     }
 
     @Test
     @Order(3)
     void findByIdTest() {
-
         var createdBook = given().config(
                         RestAssuredConfig.config()
                                 .encoderConfig(
@@ -128,14 +134,14 @@ class BookControllerYamlTest extends AbstractIntegrationTest {
                 ).spec(specification)
                 .contentType(MediaType.APPLICATION_YAML_VALUE)
                 .accept(MediaType.APPLICATION_YAML_VALUE)
-                    .pathParam("id", book.getId())
+                .pathParam("id", book.getId())
                 .when()
-                    .get("{id}")
+                .get("{id}")
                 .then()
-                    .statusCode(200)
-                    .contentType(MediaType.APPLICATION_YAML_VALUE)
+                .statusCode(200)
+                .contentType(MediaType.APPLICATION_YAML_VALUE)
                 .extract()
-                    .body()
+                .body()
                 .as(BookDTO.class, objectMapper);
 
         book = createdBook;
@@ -153,12 +159,11 @@ class BookControllerYamlTest extends AbstractIntegrationTest {
     @Test
     @Order(4)
     void deleteTest() {
-
         given(specification)
                 .pathParam("id", book.getId())
-            .when()
+                .when()
                 .delete("{id}")
-            .then()
+                .then()
                 .statusCode(204);
     }
 
@@ -166,10 +171,9 @@ class BookControllerYamlTest extends AbstractIntegrationTest {
     @Test
     @Order(5)
     void findAllTest() {
-
         var response = given(specification)
                 .accept(MediaType.APPLICATION_YAML_VALUE)
-                .queryParams("page", 0 , "size", 12, "direction", "asc")
+                .queryParams("page", 0, "size", 12, "direction", "asc")
                 .when()
                 .get()
                 .then()
@@ -183,7 +187,7 @@ class BookControllerYamlTest extends AbstractIntegrationTest {
 
         assertEquals(12, content.size());
 
-        BookDTO foundBookOne = content.get(0);
+        BookDTO foundBookOne = content.getFirst();
 
         assertNotNull(foundBookOne.getId());
         assertNotNull(foundBookOne.getTitle());
@@ -209,7 +213,7 @@ class BookControllerYamlTest extends AbstractIntegrationTest {
     private void mockBook() {
         book.setTitle("Docker Deep Dive");
         book.setAuthor("Nigel Poulton");
-        book.setPrice(Double.valueOf(55.99));
+        book.setPrice(55.99);
         book.setLaunchDate(new Date());
     }
 }
