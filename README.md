@@ -117,6 +117,7 @@ Para manter o repositório limpo sem perder nenhum estágio intermediário do cu
 | `study/sec-23` | JasperReports PDF export and QR Code |
 | `study/sec-24` | Email sending with Spring Mail and attachments |
 | `study/sec-25` | Spring Security and JWT authentication |
+| `study/sec-26` | Authenticated integration tests with JWT |
 | `archive/pre-refactor-2026-11` | Snapshot completo anterior à consolidação do monorepo |
 
 Para consultar uma seção antiga sem alterar a branch atual:

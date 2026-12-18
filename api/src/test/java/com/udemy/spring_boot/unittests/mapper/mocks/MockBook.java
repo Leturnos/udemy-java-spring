@@ -9,7 +9,6 @@ import java.util.List;
 
 public class MockBook {
 
-
     public Book mockEntity() {
         return mockEntity(0);
     }
