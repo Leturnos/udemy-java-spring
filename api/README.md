@@ -62,6 +62,7 @@ Todas as configurações possuem valores default para desenvolvimento local em `
 
 | Variável | Default | Descrição |
 | :--- | :--- | :--- |
+| `SERVER_PORT` | `8080` | Porta HTTP da aplicação |
 | `DB_HOST` | `localhost` | Host do MySQL |
 | `DB_PORT` | `3308` | Porta mapeada pelo `docker-compose.yml` da raiz |
 | `DB_NAME` | `spring_boot` | Nome do schema |
@@ -81,11 +82,15 @@ Todas as configurações possuem valores default para desenvolvimento local em `
 ## Execução, Migrations e Testes
 
 ```bash
-# Subir o MySQL na raiz do repositório
-docker compose up -d
+# Subir apenas o MySQL (a partir da raiz do repositório)
+docker compose up -d mysql
 
-# Rodar a API (a partir de api/)
+# Rodar a API localmente (a partir de api/)
 mvn spring-boot:run
+
+# Ou gerar o .jar e subir MySQL + API via Docker Compose (a partir da raiz)
+mvn -pl api clean package -DskipTests
+docker compose up -d --build
 
 # Rodar apenas migrations via Flyway plugin (opcional)
 mvn flyway:migrate

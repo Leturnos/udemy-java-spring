@@ -17,7 +17,7 @@ Repositório dos estudos do curso **Spring Boot 2026 REST API's do 0 à AWS e GC
 │   ├── hello-docker/                # Seção 16: Exercício introdutório de Docker
 │   └── challenges-patches/          # 14 arquivos .patch (base ↔ challenge ↔ solution)
 ├── upload-dir/                  # Diretório padrão para upload/download de arquivos
-├── docker-compose.yml           # Infraestrutura MySQL centralizada
+├── docker-compose.yml           # Orquestração MySQL + API via Docker Compose
 ├── .env.example                 # Template de variáveis de ambiente
 └── pom.xml                      # POM agregador Maven (reactor com 5 módulos)
 ```
@@ -39,18 +39,28 @@ Repositório dos estudos do curso **Spring Boot 2026 REST API's do 0 à AWS e GC
    cp .env.example .env
    ```
 
-2. **Suba o MySQL** a partir da raiz do repositório:
-   ```bash
-   docker compose up -d
-   ```
+2. **Escolha como subir a aplicação**:
 
-3. **Execute a API principal** (o Flyway aplicará as migrations automaticamente no startup):
-   ```bash
-   cd api
-   mvn spring-boot:run
-   ```
+   - **Opção A — Tudo via Docker Compose (MySQL + API containerizados)**:
+     ```bash
+     # Gerar o .jar da API em api/target/
+     mvn -pl api clean package -DskipTests
 
-4. **Acesse a documentação e endpoints**:
+     # Construir a imagem e subir MySQL + API (o Flyway aplica as migrations no startup)
+     docker compose up -d --build
+     ```
+
+   - **Opção B — Desenvolvimento local (apenas MySQL no Docker + API via Maven/IDE)**:
+     ```bash
+     # Subir somente o MySQL a partir da raiz do repositório
+     docker compose up -d mysql
+
+     # Executar a API localmente
+     cd api
+     mvn spring-boot:run
+     ```
+
+3. **Acesse a documentação e endpoints**:
    - **Swagger UI**: `http://localhost:8080/swagger-ui/index.html`
    - **OpenAPI Spec**: `http://localhost:8080/v3/api-docs`
    - **Postman**: importe os arquivos em `collections/` (`SpringBoot_Course.postman_collection.json` e `Dev_Environment.postman_environment.json`) ou importe diretamente via URL do `/v3/api-docs`.
@@ -81,7 +91,7 @@ Mais detalhes específicos da API (endpoints, content negotiation, variáveis de
 
 - **Backend**: Java 21, Spring Boot 3.5.6 (`spring-boot-starter-web`, `data-jpa`, `hateoas`, `security`, `mail`)
 - **Segurança**: Spring Security (stateless), Auth0 `java-jwt` (access & refresh tokens), PBKDF2
-- **Banco e Migrations**: MySQL 9.4, Flyway (`V1` a `V18`)
+- **Banco e Migrations**: MySQL 9.7.4, Flyway (`V1` a `V18`)
 - **Mapeamento e Serialização**: Dozer Mapper, Jackson (JSON, XML e YAML)
 - **Arquivos, Planilhas e Relatórios**: Multipart Upload/Download, Apache Commons CSV, Apache POI (`.xlsx`), JasperReports (`.pdf`), ZXing (QR Code)
 - **Documentação**: SpringDoc OpenAPI (`swagger-ui`)

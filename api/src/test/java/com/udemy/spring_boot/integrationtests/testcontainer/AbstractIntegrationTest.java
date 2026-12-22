@@ -18,7 +18,7 @@ import java.util.stream.Stream;
 @ContextConfiguration(initializers = AbstractIntegrationTest.Initializer.class)
 public class AbstractIntegrationTest {
     static class Initializer implements ApplicationContextInitializer<ConfigurableApplicationContext> {
-        static MySQLContainer mySQL = new MySQLContainer("mysql:9.6.0");
+        static MySQLContainer mySQL = new MySQLContainer("mysql:9.7.4");
 
         @Override
         public void initialize(ConfigurableApplicationContext applicationContext) {
