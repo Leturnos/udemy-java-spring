@@ -164,6 +164,9 @@ public class PersonService {
         entity.setLastName(person.getLastName());
         entity.setAddress(person.getAddress());
         entity.setGender(person.getGender());
+        if (person.getEnabled() != null) {
+            entity.setEnabled(person.getEnabled());
+        }
         entity.setProfileUrl(person.getProfileUrl());
         entity.setPhotoUrl(person.getPhotoUrl());
         var dto = parseObject(personRepository.save(entity), PersonDTO.class);
