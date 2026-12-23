@@ -8,6 +8,7 @@ Repositório dos estudos do curso **Spring Boot 2026 REST API's do 0 à AWS e GC
 
 ```text
 .
+├── .github/                     # Workflows de CI/CD (GitHub Actions)
 ├── api/                         # Aplicação principal evoluída (Spring Boot 3.5.6 + Java 21)
 ├── collections/                 # Coleção e environment do Postman centralizados
 ├── studies-archive/             # Módulos didáticos únicos e patches dos desafios
@@ -17,7 +18,7 @@ Repositório dos estudos do curso **Spring Boot 2026 REST API's do 0 à AWS e GC
 │   ├── hello-docker/                # Seção 16: Exercício introdutório de Docker
 │   └── challenges-patches/          # 14 arquivos .patch (base ↔ challenge ↔ solution)
 ├── upload-dir/                  # Diretório padrão para upload/download de arquivos
-├── docker-compose.yml           # Orquestração MySQL + API via Docker Compose
+├── docker-compose.yml           # Orquestração MySQL, API e Portainer via Docker Compose
 ├── .env.example                 # Template de variáveis de ambiente
 └── pom.xml                      # POM agregador Maven (reactor com 5 módulos)
 ```
@@ -41,12 +42,12 @@ Repositório dos estudos do curso **Spring Boot 2026 REST API's do 0 à AWS e GC
 
 2. **Escolha como subir a aplicação**:
 
-   - **Opção A — Tudo via Docker Compose (MySQL + API containerizados)**:
+   - **Opção A — Tudo via Docker Compose (MySQL + API + Portainer)**:
      ```bash
      # Gerar o .jar da API em api/target/
      mvn -pl api clean package -DskipTests
 
-     # Construir a imagem e subir MySQL + API (o Flyway aplica as migrations no startup)
+     # Construir a imagem e subir MySQL, API e Portainer (o Flyway aplica as migrations no startup)
      docker compose up -d --build
      ```
 
@@ -60,9 +61,10 @@ Repositório dos estudos do curso **Spring Boot 2026 REST API's do 0 à AWS e GC
      mvn spring-boot:run
      ```
 
-3. **Acesse a documentação e endpoints**:
+3. **Acesse a documentação, endpoints e painel**:
    - **Swagger UI**: `http://localhost:8080/swagger-ui/index.html`
    - **OpenAPI Spec**: `http://localhost:8080/v3/api-docs`
+   - **Portainer**: `http://localhost:9000` *(gerenciamento de containers ao subir via Docker Compose)*
    - **Postman**: importe os arquivos em `collections/` (`SpringBoot_Course.postman_collection.json` e `Dev_Environment.postman_environment.json`) ou importe diretamente via URL do `/v3/api-docs`.
 
 ---
@@ -96,6 +98,7 @@ Mais detalhes específicos da API (endpoints, content negotiation, variáveis de
 - **Arquivos, Planilhas e Relatórios**: Multipart Upload/Download, Apache Commons CSV, Apache POI (`.xlsx`), JasperReports (`.pdf`), ZXing (QR Code)
 - **Documentação**: SpringDoc OpenAPI (`swagger-ui`)
 - **Qualidade e Testes**: JUnit 5, Mockito, Testcontainers (`mysql`), REST Assured
+- **Containers e CI/CD**: Docker, Docker Compose, Portainer, GitHub Actions
 
 ---
 
@@ -128,6 +131,7 @@ Para manter o repositório limpo sem perder nenhum estágio intermediário do cu
 | `study/sec-24` | Email sending with Spring Mail and attachments |
 | `study/sec-25` | Spring Security and JWT authentication |
 | `study/sec-26` | Authenticated integration tests with JWT |
+| `study/sec-28` | Dockerizing the API with Docker Compose, Portainer and GitHub Actions |
 | `archive/pre-refactor-2026-11` | Snapshot completo anterior à consolidação do monorepo |
 
 Para consultar uma seção antiga sem alterar a branch atual:
