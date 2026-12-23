@@ -3,7 +3,7 @@ server:
 cors:
   originPatterns: http://localhost:8080,http://localhost:3000,https://www.google.com
 file:
-  upload-dir: ${UPLOAD_DIR:../upload-dir}
+  upload-dir: ${UPLOAD_DIR:${java.io.tmpdir}/udemy-spring-boot-upload-dir}
 security:
   jwt:
     token:
