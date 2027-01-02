@@ -1,5 +1,7 @@
 # RESTful API with Spring Boot & Java — Udemy Course
 
+[![CI/CD](https://github.com/Leturnos/udemy-java-spring/actions/workflows/continuous-deployment.yml/badge.svg)](https://github.com/Leturnos/udemy-java-spring/actions/workflows/continuous-deployment.yml)
+
 Repositório dos estudos do curso **Spring Boot 2026 REST API's do 0 à AWS e GCP c/ Java e Docker** (Udemy), organizado como um **monorepo enxuto**: aplicação principal consolidada em `api/`, módulos didáticos históricos preservados em `studies-archive/` e histórico completo das seções versionado via **Git tags**.
 
 ---
@@ -156,6 +158,7 @@ Para manter o repositório limpo sem perder nenhum estágio intermediário do cu
 | `study/sec-26` | Authenticated integration tests with JWT |
 | `study/sec-28` | Dockerizing the API with Docker Compose, Portainer and GitHub Actions |
 | `study/sec-29` | Deploying the API to AWS with RDS, S3, ECR and ECS |
+| `study/sec-30` | Continuous Integration and Deployment with GitHub Actions and AWS (ECR and ECS) |
 | `archive/pre-refactor-2026-11` | Snapshot completo anterior à consolidação do monorepo |
 
 Para consultar uma seção antiga sem alterar a branch atual:
